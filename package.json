@@ -24,7 +24,7 @@
   "samples": [
     {
       "displayName": "Scopes Demo",
-      "description": "A small board game showing the scope tree, scoped dependency injection, both scene loaders, loading screens and failure handling. Requires Addressables and uGUI.",
+      "description": "A small board game showing the scope tree, scoped dependency injection, both scene loaders, loading screens and failure handling. Requires Addressables and UI Toolkit.",
       "path": "Samples~/Scopes Demo"
     }
   ]

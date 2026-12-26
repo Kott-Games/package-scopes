@@ -2,13 +2,12 @@ using System;
 using System.Collections;
 using Kott.Utilities.Progress;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Kott.Scopes.Demo
 {
     /// <summary>
-    ///     Fullscreen progress overlay, spawned under the Core scope's root so it survives every scene change. Also
-    ///     owns the EventSystem, since every scope below shows UI.
+    ///     Fullscreen progress overlay, spawned under the Core scope's root so it survives every scene change.
     /// </summary>
     [Serializable]
     public sealed class LoadingScreen : Manager, ILoadingScreen
@@ -17,10 +16,10 @@ namespace Kott.Scopes.Demo
         [Tooltip("Keeps the screen up at least this long, so fast loads don't flicker.")]
         private float _minimumDuration = 0.4f;
 
-        private RectTransform _canvas;
-        private Text _title;
-        private Text _info;
-        private Image _bar;
+        private VisualElement _root;
+        private Label _title;
+        private Label _info;
+        private ProgressBar _bar;
         private ProgressSink _progress;
         private int _pending;
         private float _shownAt;
@@ -31,18 +30,16 @@ namespace Kott.Scopes.Demo
         /// <inheritdoc />
         public override IEnumerator Initialize(IProgress<ProgressReport> progress)
         {
-            DemoUI.CreateEventSystem(Scope.Root.transform);
-
-            _canvas = DemoUI.CreateCanvas("Loading Screen", Scope.Root.transform, 100);
-            RectTransform background = DemoUI.Fullscreen(_canvas, new Color(0.04f, 0.05f, 0.07f, 1f));
-            RectTransform column = DemoUI.Column(background, 900f);
+            _root = DemoUI.CreateDocument("Loading Screen", Scope.Root.transform, 100);
+            VisualElement background = DemoUI.Fullscreen(_root, new Color(0.04f, 0.05f, 0.07f, 1f));
+            VisualElement column = DemoUI.Column(background, 900f);
             _title = DemoUI.Label(column, string.Empty, 48);
             _bar = DemoUI.ProgressBar(column);
             _info = DemoUI.Label(column, string.Empty, 24);
-            _info.color = new Color(1f, 1f, 1f, 0.6f);
+            _info.style.color = new Color(1f, 1f, 1f, 0.6f);
 
             _progress = new ProgressSink(this);
-            _canvas.gameObject.SetActive(false);
+            DemoUI.SetVisible(_root, false);
             yield break;
         }
 
@@ -57,12 +54,12 @@ namespace Kott.Scopes.Demo
             if (_pending++ == 0)
             {
                 _shownAt = Time.unscaledTime;
-                _bar.fillAmount = 0f;
+                _bar.value = 0f;
                 _info.text = string.Empty;
             }
 
             _title.text = title;
-            _canvas.gameObject.SetActive(true);
+            DemoUI.SetVisible(_root, true);
             operation.Completed += _ => Scope.StartCoroutine(HideAfterMinimumDuration());
         }
 
@@ -75,13 +72,13 @@ namespace Kott.Scopes.Demo
 
             if (--_pending == 0)
             {
-                _canvas.gameObject.SetActive(false);
+                DemoUI.SetVisible(_root, false);
             }
         }
 
         private void Report(ProgressReport report)
         {
-            _bar.fillAmount = report.Progress;
+            _bar.value = report.Progress;
             if (!string.IsNullOrEmpty(report.Info))
             {
                 _info.text = report.Info;

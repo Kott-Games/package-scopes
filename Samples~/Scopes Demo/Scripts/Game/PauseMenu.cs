@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Kott.Utilities.Progress;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Kott.Scopes.Demo
 {
@@ -20,10 +21,10 @@ namespace Kott.Scopes.Demo
         /// <inheritdoc />
         public override IEnumerator Initialize(IProgress<ProgressReport> progress)
         {
-            RectTransform canvas = DemoUI.CreateCanvas("Pause", Scope.Root.transform, 50);
-            RectTransform dim = DemoUI.Fullscreen(canvas, new Color(0f, 0f, 0f, 0.6f));
-            RectTransform column = DemoUI.Column(dim, 520f, DemoUI.PanelColor);
-            DemoUI.Label(column, "<b>Paused</b>", 56).color = DemoUI.AccentColor;
+            VisualElement root = DemoUI.CreateDocument("Pause", Scope.Root.transform, 50);
+            VisualElement dim = DemoUI.Fullscreen(root, new Color(0f, 0f, 0f, 0.6f));
+            VisualElement column = DemoUI.Column(dim, 520f, DemoUI.PanelColor);
+            DemoUI.Label(column, "<b>Paused</b>", 56).style.color = DemoUI.AccentColor;
             DemoUI.Button(column, "Resume", _flow.TogglePause);
             DemoUI.Button(column, "Exit to Menu", _flow.ExitToMenu);
 

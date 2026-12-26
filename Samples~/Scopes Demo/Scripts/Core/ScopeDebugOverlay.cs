@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using Kott.Utilities.Progress;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Kott.Scopes.Demo
 {
@@ -29,31 +29,22 @@ namespace Kott.Scopes.Demo
 
         private readonly Queue<string> _log = new();
         private readonly StringBuilder _builder = new();
-        private RectTransform _panel;
-        private Text _text;
-        private RectTransform _toast;
-        private Text _toastText;
+        private Label _tree;
+        private Label _toast;
         private float _toastHiddenAt;
 
         /// <inheritdoc />
         public override IEnumerator Initialize(IProgress<ProgressReport> progress)
         {
-            RectTransform canvas = DemoUI.CreateCanvas("Scope Debug Overlay", Scope.Root.transform, 200);
+            VisualElement root = DemoUI.CreateDocument("Scope Debug Overlay", Scope.Root.transform, 200);
 
-            _panel = DemoUI.Panel(canvas, new Color(0f, 0f, 0f, 0.6f), new Vector2(0.69f, 0f), Vector2.one, "Tree");
-            _panel.GetComponent<Image>().raycastTarget = false;
-            _text = DemoUI.Label(_panel, string.Empty, 20, TextAnchor.UpperLeft);
-            DemoUI.Stretch((RectTransform)_text.transform);
-            ((RectTransform)_text.transform).offsetMin = new Vector2(16f, 16f);
-            ((RectTransform)_text.transform).offsetMax = new Vector2(-16f, -16f);
-            _panel.gameObject.SetActive(_visibleOnStart);
+            _tree = DemoUI.Label(root, string.Empty, 20, TextAnchor.UpperLeft);
+            Place(_tree, new Color(0f, 0f, 0f, 0.6f), 69f, 0f, 0f, 0f);
+            DemoUI.SetVisible(_tree, _visibleOnStart);
 
-            _toast = DemoUI.Panel(canvas, new Color(0.6f, 0.12f, 0.12f, 0.95f), new Vector2(0.2f, 0.88f),
-                new Vector2(0.68f, 0.98f), "Toast");
-            _toast.GetComponent<Image>().raycastTarget = false;
-            _toastText = DemoUI.Label(_toast, string.Empty, 24);
-            DemoUI.Stretch((RectTransform)_toastText.transform);
-            _toast.gameObject.SetActive(false);
+            _toast = DemoUI.Label(root, string.Empty, 24);
+            Place(_toast, new Color(0.6f, 0.12f, 0.12f, 0.95f), 20f, 2f, 32f, 88f);
+            DemoUI.SetVisible(_toast, false);
 
             // the handler outlives every scope: unsubscribe in Uninitialize
             ScopeHandler.Instance.ScopeLoaded += OnScopeLoaded;
@@ -79,15 +70,15 @@ namespace Kott.Scopes.Demo
         {
             if (Input.GetKeyDown(_toggleKey))
             {
-                _panel.gameObject.SetActive(!_panel.gameObject.activeSelf);
+                DemoUI.SetVisible(_tree, !DemoUI.IsVisible(_tree));
             }
 
-            if (_toast.gameObject.activeSelf && Time.unscaledTime >= _toastHiddenAt)
+            if (DemoUI.IsVisible(_toast) && Time.unscaledTime >= _toastHiddenAt)
             {
-                _toast.gameObject.SetActive(false);
+                DemoUI.SetVisible(_toast, false);
             }
 
-            if (_panel.gameObject.activeSelf)
+            if (DemoUI.IsVisible(_tree))
             {
                 Redraw();
             }
@@ -107,9 +98,23 @@ namespace Kott.Scopes.Demo
         public void ShowError(string message)
         {
             Log($"<color=#ff7070>{message}</color>");
-            _toastText.text = message;
-            _toast.gameObject.SetActive(true);
+            _toast.text = message;
+            DemoUI.SetVisible(_toast, true);
             _toastHiddenAt = Time.unscaledTime + _toastDuration;
+        }
+
+        // edges in percent of the screen
+        private static void Place(Label label, Color background, float left, float top, float right, float bottom)
+        {
+            label.style.position = Position.Absolute;
+            label.style.left = Length.Percent(left);
+            label.style.top = Length.Percent(top);
+            label.style.right = Length.Percent(right);
+            label.style.bottom = Length.Percent(bottom);
+            label.style.marginTop = label.style.marginBottom = 0f;
+            label.style.paddingLeft = label.style.paddingRight = 16f;
+            label.style.paddingTop = label.style.paddingBottom = 16f;
+            label.style.backgroundColor = background;
         }
 
         private void OnScopeLoaded(Scope scope)
@@ -133,7 +138,7 @@ namespace Kott.Scopes.Demo
                 _builder.Append(line).Append('\n');
             }
 
-            _text.text = _builder.ToString();
+            _tree.text = _builder.ToString();
         }
 
         private void AppendScope(Scope scope, int depth)

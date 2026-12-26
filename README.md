@@ -160,7 +160,7 @@ as a loaded scope: a missing required contract throws.
 **Scopes Demo** (*Package Manager > Kott Scopes > Samples*): a small board game with a root scope, swapped
 menu/game and board/mini-game scopes, scene-less overlays, a loading screen, a live scope tree overlay,
 injection across levels, both scene loaders and a mini game that fails on purpose. Needs Addressables and
-uGUI; its README lists the setup steps and where each feature is shown.
+UI Toolkit; its README lists the setup steps and where each feature is shown.
 
 ## Limitations
 

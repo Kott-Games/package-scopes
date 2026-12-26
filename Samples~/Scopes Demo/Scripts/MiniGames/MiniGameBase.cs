@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Kott.Scopes.Demo
 {
@@ -40,14 +40,14 @@ namespace Kott.Scopes.Demo
         protected abstract string Instructions { get; }
 
         /// <summary>The big status line in the middle of the screen.</summary>
-        protected Text Status { get; private set; }
+        protected Label Status { get; private set; }
 
         /// <inheritdoc />
         public override void OnSceneAwake()
         {
-            RectTransform canvas = DemoUI.CreateCanvas(DisplayName, _ui, 0);
-            RectTransform column = DemoUI.Column(canvas, 900f, DemoUI.PanelColor);
-            DemoUI.Label(column, $"<b>{DisplayName}</b>", 64).color = DemoUI.AccentColor;
+            VisualElement root = DemoUI.CreateDocument(DisplayName, _ui, 0);
+            VisualElement column = DemoUI.Column(root, 900f, DemoUI.PanelColor);
+            DemoUI.Label(column, $"<b>{DisplayName}</b>", 64).style.color = DemoUI.AccentColor;
             DemoUI.Label(column, $"{_session.CurrentPlayer.Name}: {Instructions}", 28);
             BuildContent(column);
             Status = DemoUI.Label(column, string.Empty, 44);
@@ -73,7 +73,7 @@ namespace Kott.Scopes.Demo
         }
 
         /// <summary>Adds game-specific UI between the instructions and the status line.</summary>
-        protected virtual void BuildContent(RectTransform column)
+        protected virtual void BuildContent(VisualElement column)
         { }
 
         /// <summary>Called once the UI exists.</summary>
