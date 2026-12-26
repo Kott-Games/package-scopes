@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Kott.Scopes.Demo
 {
@@ -50,10 +50,10 @@ namespace Kott.Scopes.Demo
         private readonly List<BoardTile> _tiles = new();
         private readonly List<PlayerToken> _tokens = new();
         private readonly StringBuilder _builder = new();
-        private RectTransform _canvas;
-        private Text _hud;
+        private VisualElement _root;
+        private Label _hud;
         private Button _rollButton;
-        private RectTransform _popup;
+        private VisualElement _popup;
         private bool _moving;
 
         /// <inheritdoc />
@@ -102,7 +102,7 @@ namespace Kott.Scopes.Demo
                 Roll();
             }
 
-            _rollButton.interactable = CanRoll();
+            _rollButton.SetEnabled(CanRoll());
             _hud.text = DescribeState();
 
             float blend = 1f - Mathf.Exp(-3f * Time.deltaTime);
@@ -166,7 +166,7 @@ namespace Kott.Scopes.Demo
 
         private void ShowMiniGameChoice()
         {
-            RectTransform column = OpenPopup($"<b>{_session.CurrentPlayer.Name}: mini game!</b>");
+            VisualElement column = OpenPopup($"<b>{_session.CurrentPlayer.Name}: mini game!</b>");
             foreach (ScopeDefinition miniGame in _flow.MiniGames)
             {
                 DemoUI.Button(column, miniGame.name, () => _flow.PlayMiniGame(miniGame));
@@ -176,7 +176,7 @@ namespace Kott.Scopes.Demo
         private void ShowGameOver()
         {
             PlayerState leader = _session.GetLeader();
-            RectTransform column = OpenPopup($"<b>Game over</b>\n{leader.Name} wins with {leader.Coins} coins.");
+            VisualElement column = OpenPopup($"<b>Game over</b>\n{leader.Name} wins with {leader.Coins} coins.");
             DemoUI.Button(column, "Back to Menu", () =>
             {
                 int coins = 0;
@@ -190,9 +190,9 @@ namespace Kott.Scopes.Demo
             });
         }
 
-        private RectTransform OpenPopup(string title)
+        private VisualElement OpenPopup(string title)
         {
-            RectTransform column = DemoUI.Column(_canvas, 600f, DemoUI.PanelColor, "Popup");
+            VisualElement column = DemoUI.Column(_root, 600f, DemoUI.PanelColor);
             DemoUI.Label(column, title, 40);
             _popup = column;
             return column;
@@ -200,10 +200,11 @@ namespace Kott.Scopes.Demo
 
         private void BuildHud()
         {
-            _canvas = DemoUI.CreateCanvas("HUD", _hudRoot, 0);
-            RectTransform panel = DemoUI.Column(_canvas, 560f, DemoUI.PanelColor, "Status");
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0f, 1f);
-            panel.anchoredPosition = new Vector2(32f, -32f);
+            _root = DemoUI.CreateDocument("HUD", _hudRoot, 0);
+            VisualElement panel = DemoUI.Column(_root, 560f, DemoUI.PanelColor);
+            panel.style.left = 32f;
+            panel.style.top = 32f;
+            panel.style.translate = Translate.None();
             _hud = DemoUI.Label(panel, string.Empty, 28, TextAnchor.UpperLeft);
             _rollButton = DemoUI.Button(panel, $"Roll ({_rollKey})", Roll);
             DemoUI.Label(panel, "<size=20>Esc: pause · F1: scope tree</size>", 20, TextAnchor.UpperLeft);

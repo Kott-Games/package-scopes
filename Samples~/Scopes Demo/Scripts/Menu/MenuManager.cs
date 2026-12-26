@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Kott.Scopes.Demo
 {
@@ -23,14 +23,14 @@ namespace Kott.Scopes.Demo
         [InjectScene("ui")]
         private Transform _ui;
 
-        private Text _summary;
+        private Label _summary;
 
         /// <inheritdoc />
         public override void OnSceneAwake()
         {
-            RectTransform canvas = DemoUI.CreateCanvas("Menu", _ui, 0);
-            RectTransform column = DemoUI.Column(canvas, 640f, DemoUI.PanelColor);
-            DemoUI.Label(column, "<b>Scopes Demo</b>", 72).color = DemoUI.AccentColor;
+            VisualElement root = DemoUI.CreateDocument("Menu", _ui, 0);
+            VisualElement column = DemoUI.Column(root, 640f, DemoUI.PanelColor);
+            DemoUI.Label(column, "<b>Scopes Demo</b>", 72).style.color = DemoUI.AccentColor;
             _summary = DemoUI.Label(column, string.Empty, 28);
             DemoUI.Button(column, "Start Game", _app.StartGame);
             DemoUI.Button(column, "Stats", ToggleStats);

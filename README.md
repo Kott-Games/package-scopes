@@ -42,7 +42,7 @@ or add the registry to `Packages/manifest.json` by hand:
   { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.kott"] }
 ],
 "dependencies": {
-  "com.kott.scopes": "1.0.1"
+  "com.kott.scopes": "1.0.2"
 }
 ```
 
@@ -50,8 +50,8 @@ Alternatively from git URLs. Unity can't resolve the Utilities dependency from a
 *Package Manager > + > Install package from git URL*, add in order:
 
 ```
-https://github.com/Kott-Games/package-utilities.git#v1.0.0
-https://github.com/Kott-Games/package-scopes.git#v1.0.1
+https://github.com/Kott-Games/package-utilities.git#v2.0.0
+https://github.com/Kott-Games/package-scopes.git#v1.0.2
 ```
 
 Optional: installing **Addressables** (`com.unity.addressables`) enables Addressables scenes.
@@ -160,7 +160,7 @@ as a loaded scope: a missing required contract throws.
 **Scopes Demo** (*Package Manager > Kott Scopes > Samples*): a small board game with a root scope, swapped
 menu/game and board/mini-game scopes, scene-less overlays, a loading screen, a live scope tree overlay,
 injection across levels, both scene loaders and a mini game that fails on purpose. Needs Addressables and
-uGUI; its README lists the setup steps and where each feature is shown.
+UI Toolkit; its README lists the setup steps and where each feature is shown.
 
 ## Limitations
 

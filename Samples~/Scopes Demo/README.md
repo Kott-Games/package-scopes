@@ -4,12 +4,12 @@ A small board game that walks through everything Scopes does: a root scope witho
 in and out under a parent that keeps the state, scene-less overlay scopes, dependency injection across
 levels, both scene loaders, and a mini game that fails on purpose.
 
-Visuals are primitives and uGUI built in code, so the scenes stay tiny and the code stays the point.
+Visuals are primitives and UI Toolkit built in code, so the scenes stay tiny and the code stays the point.
 
 ## Requirements
 
 - Addressables (`com.unity.addressables`): Board and the mini games are Addressables scenes.
-- uGUI (`com.unity.ugui`).
+- UI Toolkit runtime module (`com.unity.modules.uielements`; Package Manager > Built-in).
 - Active Input Handling set to *Input Manager (Old)* or *Both* (Project Settings > Player).
 - Built-in render pipeline or URP.
 

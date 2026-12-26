@@ -3,7 +3,7 @@ using System.Collections;
 using System.Text;
 using Kott.Utilities.Progress;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Kott.Scopes.Demo
 {
@@ -17,20 +17,20 @@ namespace Kott.Scopes.Demo
         [Inject]
         private ISaveManager _save;
 
-        private Text _text;
+        private Label _text;
         private bool _closing;
 
         /// <inheritdoc />
         public override IEnumerator Initialize(IProgress<ProgressReport> progress)
         {
-            RectTransform canvas = DemoUI.CreateCanvas("Stats", Scope.Root.transform, 10);
-            RectTransform column = DemoUI.Column(canvas, 560f, DemoUI.PanelColor);
-            column.anchorMin = column.anchorMax = column.pivot = new Vector2(0f, 0.5f);
-            column.anchoredPosition = new Vector2(48f, 0f);
+            VisualElement root = DemoUI.CreateDocument("Stats", Scope.Root.transform, 10);
+            VisualElement column = DemoUI.Column(root, 560f, DemoUI.PanelColor);
+            column.style.left = 48f;
+            column.style.translate = new Translate(0f, Length.Percent(-50f));
 
-            DemoUI.Label(column, "<b>Stats</b>", 48).color = DemoUI.AccentColor;
+            DemoUI.Label(column, "<b>Stats</b>", 48).style.color = DemoUI.AccentColor;
             _text = DemoUI.Label(column, string.Empty, 28, TextAnchor.UpperLeft);
-            RectTransform row = DemoUI.Row(column);
+            VisualElement row = DemoUI.Row(column);
             DemoUI.Button(row, "Reset", ResetProfile, 28);
             DemoUI.Button(row, "Close", Close, 28);
             Refresh();

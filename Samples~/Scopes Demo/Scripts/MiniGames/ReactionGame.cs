@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 
 namespace Kott.Scopes.Demo
@@ -19,7 +19,7 @@ namespace Kott.Scopes.Demo
         [Tooltip("Reaction time that scores 0.")]
         private float _slowestTime = 1f;
 
-        private Image _light;
+        private VisualElement _light;
         private bool _go;
         private float _timer;
 
@@ -30,17 +30,10 @@ namespace Kott.Scopes.Demo
         protected override string Instructions => "press as soon as the light turns green.";
 
         /// <inheritdoc />
-        protected override void BuildContent(RectTransform column)
+        protected override void BuildContent(VisualElement column)
         {
-            RectTransform row = DemoUI.Row(column, "Light");
-            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = false;
-            layout.childControlHeight = false;
-
-            Vector2 center = new(0.5f, 0.5f);
-            _light = DemoUI.Panel(row, _waitColor, center, center).GetComponent<Image>();
-            _light.rectTransform.sizeDelta = new Vector2(220f, 220f);
+            _light = new VisualElement { style = { width = 220f, height = 220f, alignSelf = Align.Center } };
+            column.Add(_light);
         }
 
         /// <inheritdoc />
@@ -63,7 +56,7 @@ namespace Kott.Scopes.Demo
             {
                 _go = true;
                 _timer = 0f;
-                _light.color = _goColor;
+                _light.style.backgroundColor = _goColor;
                 Status.text = "NOW!";
             }
         }
@@ -86,7 +79,7 @@ namespace Kott.Scopes.Demo
         {
             _go = false;
             _timer = Random.Range(_waitRange.x, _waitRange.y);
-            _light.color = _waitColor;
+            _light.style.backgroundColor = _waitColor;
             Status.text = status;
         }
     }
